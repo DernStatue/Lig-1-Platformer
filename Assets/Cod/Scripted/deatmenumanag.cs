@@ -42,31 +42,6 @@ public class DeathMenuManager : MonoBehaviour
         );
     }
 
-    // Optional UI button action. The existing RestartLevel button remains unchanged.
-    public void RespawnAtCheckpoint()
-    {
-        if (!ParkourCheckpoint.TryGetActiveCheckpoint(out Vector3 position, out Quaternion rotation))
-        {
-            RestartLevel();
-            return;
-        }
-
-        PlatformerController player = FindFirstObjectByType<PlatformerController>();
-        if (player == null)
-        {
-            RestartLevel();
-            return;
-        }
-
-        Time.timeScale = 1f;
-        player.RespawnAt(position, rotation);
-        isDead = false;
-        if (deathPanel != null)
-            deathPanel.SetActive(false);
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Locked;
-    }
-
     public void LoadMainMenu()
     {
         Time.timeScale = 1f;

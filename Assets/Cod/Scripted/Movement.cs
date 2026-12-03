@@ -11,11 +11,6 @@ public class PlatformerController : MonoBehaviour
     public float airControl = 0.5f;
     public float turnSpeed = 10f;
 
-    [Header("Air Momentum")]
-    public bool preserveAirMomentum = true;
-    [Range(0.9f, 1f)] public float airMomentumRetention = 0.997f;
-    private bool sprintMomentum;
-
     [Header("Sprint")]
     public float sprintMultiplier = 1.6f;
 
@@ -107,7 +102,6 @@ public class PlatformerController : MonoBehaviour
 
         if (jumpBufferTimer > 0f && coyoteTimer > 0f)
         {
-            sprintMomentum = isSprinting;
             jumpedThisFrame = true;
             ClearPlatform();
 
@@ -121,15 +115,11 @@ public class PlatformerController : MonoBehaviour
 
     void HandleMovement()
     {
-        isSprinting = Input.GetKey(KeyCode.LeftShift) && isGrounded;
-        if (isSprinting)
-            sprintMomentum = true;
-        else if (isGrounded)
-            sprintMomentum = false;
+        isSprinting =
+            Input.GetKey(KeyCode.LeftShift) && isGrounded;
 
-        bool useSprintSpeed = isSprinting || (!isGrounded && sprintMomentum);
         float currentMoveSpeed =
-            moveSpeed * (useSprintSpeed ? sprintMultiplier : 1f);
+            moveSpeed * (isSprinting ? sprintMultiplier : 1f);
 
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
@@ -152,26 +142,17 @@ public class PlatformerController : MonoBehaviour
         Vector3 targetVel = moveDir * currentMoveSpeed;
         float control = isGrounded ? 1f : airControl;
 
-        if (!isGrounded && preserveAirMomentum && moveDir.sqrMagnitude < 0.01f)
-        {
-            float retention = Mathf.Pow(airMomentumRetention, Time.deltaTime * 60f);
-            velocity.x *= retention;
-            velocity.z *= retention;
-        }
-        else
-        {
-            velocity.x = Mathf.Lerp(
-                velocity.x,
-                targetVel.x,
-                acceleration * control * Time.deltaTime
-            );
+        velocity.x = Mathf.Lerp(
+            velocity.x,
+            targetVel.x,
+            acceleration * control * Time.deltaTime
+        );
 
-            velocity.z = Mathf.Lerp(
-                velocity.z,
-                targetVel.z,
-                acceleration * control * Time.deltaTime
-            );
-        }
+        velocity.z = Mathf.Lerp(
+            velocity.z,
+            targetVel.z,
+            acceleration * control * Time.deltaTime
+        );
 
         if (moveDir.sqrMagnitude > 0.01f)
         {
@@ -281,25 +262,5 @@ public class PlatformerController : MonoBehaviour
     {
         ClearPlatform();
         velocity.y = value;
-    }
-
-    /// <summary>Adds an external impulse without replacing the current movement.</summary>
-    public void AddHorizontalVelocity(Vector3 impulse)
-    {
-        impulse.y = 0f;
-        velocity.x += impulse.x;
-        velocity.z += impulse.z;
-    }
-
-    public void RespawnAt(Vector3 position, Quaternion rotation)
-    {
-        controller.enabled = false;
-        transform.SetPositionAndRotation(position, rotation);
-        controller.enabled = true;
-        velocity = Vector3.zero;
-        sprintMomentum = false;
-        coyoteTimer = 0f;
-        jumpBufferTimer = 0f;
-        ClearPlatform();
     }
 }
