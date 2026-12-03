@@ -1,16 +1,14 @@
-
 using UnityEngine;
 
 [DefaultExecutionOrder(-100)]
-public class RotatingPlatform : MonoBehaviour
+public class RotatingPlatform : PlatformMotion
 {
     [Header("Rotation")]
     public Vector3 localRotationAxis = Vector3.up;
     public float rotationSpeed = 45f;
 
-    public Vector3 LastDelta { get; private set; }
-    public Quaternion LastRotationDelta { get; private set; }
-        = Quaternion.identity;
+    public override Vector3 LastDelta { get; protected set; }
+    public override Quaternion LastRotationDelta { get; protected set; } = Quaternion.identity;
 
     private Vector3 previousPosition;
     private Quaternion previousRotation;
@@ -33,9 +31,7 @@ public class RotatingPlatform : MonoBehaviour
         }
 
         LastDelta = transform.position - previousPosition;
-
-        LastRotationDelta =
-            transform.rotation * Quaternion.Inverse(previousRotation);
+        LastRotationDelta = transform.rotation * Quaternion.Inverse(previousRotation);
 
         previousPosition = transform.position;
         previousRotation = transform.rotation;

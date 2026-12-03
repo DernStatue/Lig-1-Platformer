@@ -439,6 +439,12 @@ MonoBehaviour:
   - {fileID: 445281145}
   speed: 3
   waitTime: 0.5
+  <LastDelta>k__BackingField: {x: 0, y: 0, z: 0}
+  <LastRotationDelta>k__BackingField: {x: 0, y: 0, z: 0, w: 1}
+  targetIndex: 0
+  waitTimer: 0
+  previousPosition: {x: 0, y: 0, z: 0}
+  previousRotation: {x: 0, y: 0, z: 0, w: 0}
 --- !u!65 &294013197
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1310,11 +1316,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 601036107}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6d54e86bfbf80ac4cae2aa7d35074f41, type: 3}
+  m_Script: {fileID: 11500000, guid: ee8509d2dd5b3f54e87146318b716431, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   animator: {fileID: 763440939}
-  animationDampTime: 0.1
+  player: {fileID: 601036108}
+  speedDampTime: 0.08
+  walkClipSpeed: 3
+  minPlaybackSpeed: 0.5
+  maxPlaybackSpeed: 2
 --- !u!1 &631437697
 GameObject:
   m_ObjectHideFlags: 0
@@ -3301,6 +3311,12 @@ MonoBehaviour:
   - {fileID: 1574935656}
   speed: 6
   waitTime: 0.5
+  <LastDelta>k__BackingField: {x: 0, y: 0, z: 0}
+  <LastRotationDelta>k__BackingField: {x: 0, y: 0, z: 0, w: 1}
+  targetIndex: 0
+  waitTimer: 0
+  previousPosition: {x: 0, y: 0, z: 0}
+  previousRotation: {x: 0, y: 0, z: 0, w: 0}
 --- !u!4 &1386587418 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1786068106767088946, guid: bd15cf8d39d234848a6c5313340488f6, type: 3}

@@ -32,6 +32,7 @@ public class OrbitCamera : MonoBehaviour
     {
         currentDistance = distance;
         Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     void LateUpdate()
@@ -49,10 +50,16 @@ public class OrbitCamera : MonoBehaviour
         // Desired camera position before collision check
         Vector3 desiredPos = pivot - rot * Vector3.forward * distance;
 
-        // Collision: shrink distance if something's in the way
+        // Collision: shrink distance if something solid is in the way
         float targetDist = distance;
-        if (Physics.SphereCast(pivot, collisionRadius, (desiredPos - pivot).normalized,
-                out RaycastHit hit, distance, collisionMask))
+        if (Physics.SphereCast(
+                pivot,
+                collisionRadius,
+                (desiredPos - pivot).normalized,
+                out RaycastHit hit,
+                distance,
+                collisionMask,
+                QueryTriggerInteraction.Ignore))
         {
             targetDist = Mathf.Clamp(hit.distance - collisionBuffer, minDistance, distance);
         }

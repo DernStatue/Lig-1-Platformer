@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [DefaultExecutionOrder(0)]
@@ -26,9 +25,10 @@ public class PlatformerController : MonoBehaviour
     public LayerMask groundMask;
 
     [Header("Platform Riding")]
-    public float platformRayDistance = 1.2f;
+    public float platformRayDistance = 0.6f;
 
     private CharacterController controller;
+    private Camera cachedCamera;
     private Vector3 velocity;
     private float coyoteTimer;
     private float jumpBufferTimer;
@@ -36,9 +36,7 @@ public class PlatformerController : MonoBehaviour
     private bool isSprinting;
     private bool jumpedThisFrame;
 
-    private Transform currentPlatform;
-    private MovingPlatform currentMovingPlatform;
-    private RotatingPlatform currentRotatingPlatform;
+    private PlatformMotion currentPlatform;
 
     public bool IsGrounded => isGrounded;
     public bool IsSprinting => isSprinting;
@@ -52,6 +50,7 @@ public class PlatformerController : MonoBehaviour
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        cachedCamera = Camera.main;
     }
 
     void Update()
@@ -115,8 +114,7 @@ public class PlatformerController : MonoBehaviour
 
     void HandleMovement()
     {
-        isSprinting =
-            Input.GetKey(KeyCode.LeftShift) && isGrounded;
+        isSprinting = Input.GetKey(KeyCode.LeftShift) && isGrounded;
 
         float currentMoveSpeed =
             moveSpeed * (isSprinting ? sprintMultiplier : 1f);
@@ -124,8 +122,11 @@ public class PlatformerController : MonoBehaviour
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
 
-        Transform cam = Camera.main != null
-            ? Camera.main.transform
+        if (cachedCamera == null)
+            cachedCamera = Camera.main;
+
+        Transform cam = cachedCamera != null
+            ? cachedCamera.transform
             : transform;
 
         Vector3 camForward = cam.forward;
@@ -166,50 +167,49 @@ public class PlatformerController : MonoBehaviour
 
     void CheckPlatform()
     {
-        // Apply movement from the platform detected last frame.
-        if (currentPlatform != null)
+        // Only carry the player while grounded so walking off ledges doesn't pull mid-air.
+        if (!isGrounded)
         {
-            Vector3 platformDelta = Vector3.zero;
-            Quaternion rotationDelta = Quaternion.identity;
-
-            if (currentMovingPlatform != null)
-            {
-                platformDelta = currentMovingPlatform.LastDelta;
-                rotationDelta =
-                    currentMovingPlatform.LastRotationDelta;
-            }
-            else if (currentRotatingPlatform != null)
-            {
-                platformDelta = currentRotatingPlatform.LastDelta;
-                rotationDelta =
-                    currentRotatingPlatform.LastRotationDelta;
-            }
-
-            Vector3 previousPlatformPosition =
-                currentPlatform.position - platformDelta;
-
-            Vector3 oldPlayerPosition = transform.position;
-
-            Vector3 newPlayerPosition =
-                currentPlatform.position +
-                rotationDelta *
-                (oldPlayerPosition - previousPlatformPosition);
-
-            controller.Move(newPlayerPosition - oldPlayerPosition);
-
-            // Carry the player's facing direction with platform yaw.
-            float yawDelta = Mathf.DeltaAngle(
-                0f,
-                rotationDelta.eulerAngles.y
-            );
-
-            transform.Rotate(0f, yawDelta, 0f);
+            ClearPlatform();
+            return;
         }
 
-        // Find a supported platform beneath the player's feet.
+        if (currentPlatform != null)
+        {
+            Transform platformTransform = currentPlatform.transform;
+
+            if (platformTransform == null)
+            {
+                ClearPlatform();
+            }
+            else
+            {
+                Vector3 platformDelta = currentPlatform.LastDelta;
+                Quaternion rotationDelta = currentPlatform.LastRotationDelta;
+
+                Vector3 previousPlatformPosition =
+                    platformTransform.position - platformDelta;
+
+                Vector3 oldPlayerPosition = transform.position;
+
+                Vector3 newPlayerPosition =
+                    platformTransform.position +
+                    rotationDelta * (oldPlayerPosition - previousPlatformPosition);
+
+                controller.Move(newPlayerPosition - oldPlayerPosition);
+
+                float yawDelta = Mathf.DeltaAngle(
+                    0f,
+                    rotationDelta.eulerAngles.y
+                );
+
+                transform.Rotate(0f, yawDelta, 0f);
+            }
+        }
+
         Vector3 origin = groundCheck != null
             ? groundCheck.position + Vector3.up * 0.1f
-            : transform.position;
+            : transform.position + Vector3.up * 0.1f;
 
         if (Physics.Raycast(
             origin,
@@ -219,21 +219,12 @@ public class PlatformerController : MonoBehaviour
             groundMask,
             QueryTriggerInteraction.Ignore))
         {
-            MovingPlatform moving =
-                hit.collider.GetComponentInParent<MovingPlatform>();
+            PlatformMotion platform =
+                hit.collider.GetComponentInParent<PlatformMotion>();
 
-            RotatingPlatform rotating =
-                hit.collider.GetComponentInParent<RotatingPlatform>();
-
-            if (moving != null)
+            if (platform != null)
             {
-                SetPlatform(moving.transform, moving, null);
-                return;
-            }
-
-            if (rotating != null)
-            {
-                SetPlatform(rotating.transform, null, rotating);
+                currentPlatform = platform;
                 return;
             }
         }
@@ -241,21 +232,9 @@ public class PlatformerController : MonoBehaviour
         ClearPlatform();
     }
 
-    void SetPlatform(
-        Transform platform,
-        MovingPlatform moving,
-        RotatingPlatform rotating)
-    {
-        currentPlatform = platform;
-        currentMovingPlatform = moving;
-        currentRotatingPlatform = rotating;
-    }
-
     void ClearPlatform()
     {
         currentPlatform = null;
-        currentMovingPlatform = null;
-        currentRotatingPlatform = null;
     }
 
     public void SetVerticalVelocity(float value)

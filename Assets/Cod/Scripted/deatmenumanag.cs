@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -14,6 +13,8 @@ public class DeathMenuManager : MonoBehaviour
             deathPanel.SetActive(false);
 
         Time.timeScale = 1f;
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
     }
 
     public void ShowDeathMenu()
@@ -36,6 +37,8 @@ public class DeathMenuManager : MonoBehaviour
     public void RestartLevel()
     {
         Time.timeScale = 1f;
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
 
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
@@ -45,6 +48,8 @@ public class DeathMenuManager : MonoBehaviour
     public void LoadMainMenu()
     {
         Time.timeScale = 1f;
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
 
         // Change this to your main menu scene's name.
         SceneManager.LoadScene("MainMenu");
